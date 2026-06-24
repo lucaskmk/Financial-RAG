@@ -21,9 +21,8 @@ EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
 # Retrieval
 TOP_K = 5
 
-# LLM
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
-CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6")
+# LLM (Ollama — roda local, sem custo de API)
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
 
 # SEC EDGAR
 SEC_USER_AGENT = os.getenv("SEC_USER_AGENT", "finrag-portfolio-project contact@example.com")

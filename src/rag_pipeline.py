@@ -1,11 +1,10 @@
-"""RAG pipeline: retrieve relevant chunks, build a grounded prompt, call the LLM."""
-import anthropic
+# Pipeline do RAG (Retrieval-Augmented Generation) para responder perguntas financeiras 
+# usando contexto de documentos e notícias financeiras.
+import ollama
 
-from config import ANTHROPIC_API_KEY, CLAUDE_MODEL, TOP_K
+from config import OLLAMA_MODEL, TOP_K
 from embeddings import embed_query
 from vectorstore import query_top_k
-
-_client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
 
 SYSTEM_PROMPT = """You are a financial analysis assistant. Answer the user's question \
 using ONLY the provided context excerpts from company filings or financial news. \
@@ -41,14 +40,15 @@ def answer_question(question: str, k: int = TOP_K) -> dict:
     retrieved_chunks = retrieve(question, k)
     prompt = build_prompt(question, retrieved_chunks)
 
-    response = _client.messages.create(
-        model=CLAUDE_MODEL,
-        max_tokens=1000,
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": prompt}],
+    response = ollama.chat(
+        model=OLLAMA_MODEL,
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": prompt},
+        ],
     )
 
-    answer_text = "".join(block.text for block in response.content if block.type == "text")
+    answer_text = response["message"]["content"]
 
     return {
         "answer": answer_text,
