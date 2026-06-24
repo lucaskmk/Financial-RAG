@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+venv/
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+vectorstore/*
+!vectorstore/.gitkeep
+.DS_Store
+*.log
