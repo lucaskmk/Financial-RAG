@@ -9,6 +9,12 @@ chunking, embedding, vector search, and generation.
 
 ---
 
+## Demo
+
+https://youtu.be/nk8veFssCHg
+
+---
+
 ## Why this project
 
 LLMs don't know about company-specific or recent financial data out of the box, and their
@@ -155,6 +161,22 @@ python src/query.py "What were Apple's main risk factors in the latest 10-K?"
 - Simple Streamlit UI on top of `rag_pipeline.py`
 
 ---
+## Resumo do fluxo completo
 
-## License
-MIT (or your choice)
+ingest_sec.py       → baixa HTML do 10-K da Apple do site do governo
+     ↓
+ingest.py           → lê HTML, limpa texto com BeautifulSoup
+     ↓
+chunking.py         → quebra em pedaços de 500 tokens com 50 de overlap
+     ↓
+embeddings.py       → converte cada pedaço em vetor de 384 números
+     ↓
+vectorstore.py      → salva tudo no ChromaDB em disco
+
+━━━━━ (isso acima roda uma vez, offline) ━━━━━
+
+query.py            → você digita uma pergunta
+     ↓
+rag_pipeline.py     → converte pergunta em vetor → busca os 5 chunks mais próximos
+                    → monta prompt com os chunks → manda pro Claude → retorna resposta + fontes
+

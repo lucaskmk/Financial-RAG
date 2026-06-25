@@ -1,14 +1,14 @@
 """Text chunking utilities: split long documents into overlapping chunks."""
 from dataclasses import dataclass
 
-import tiktoken
+from transformers import AutoTokenizer
 
-from config import CHUNK_SIZE_TOKENS, CHUNK_OVERLAP_TOKENS
+from config import CHUNK_SIZE_TOKENS, CHUNK_OVERLAP_TOKENS, EMBEDDING_MODEL_NAME
 
-_encoding = tiktoken.get_encoding("cl100k_base")
+_tokenizer = AutoTokenizer.from_pretrained(f"sentence-transformers/{EMBEDDING_MODEL_NAME}")
 
 
-@dataclass # dataclass para representar um pedaço de texto (chunk) com seus metadados
+@dataclass
 class Chunk:
     text: str
     source: str
@@ -16,7 +16,7 @@ class Chunk:
 
 
 def chunk_text(text: str, source: str) -> list[Chunk]:
-    tokens = _encoding.encode(text)
+    tokens = _tokenizer.encode(text, add_special_tokens=False)
     chunks = []
     start = 0
     idx = 0
@@ -24,7 +24,7 @@ def chunk_text(text: str, source: str) -> list[Chunk]:
     while start < len(tokens):
         end = min(start + CHUNK_SIZE_TOKENS, len(tokens))
         chunk_tokens = tokens[start:end]
-        chunk_str = _encoding.decode(chunk_tokens)
+        chunk_str = _tokenizer.decode(chunk_tokens)
         chunks.append(Chunk(text=chunk_str, source=source, chunk_index=idx))
 
         if end == len(tokens):

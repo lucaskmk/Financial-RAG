@@ -1,5 +1,4 @@
-# Pipeline do RAG (Retrieval-Augmented Generation) para responder perguntas financeiras 
-# usando contexto de documentos e notícias financeiras.
+"""RAG pipeline: retrieve relevant chunks, build a grounded prompt, call the LLM."""
 import ollama
 
 from config import OLLAMA_MODEL, TOP_K
@@ -12,9 +11,9 @@ If the context does not contain enough information to answer, say so explicitly 
 instead of guessing. Always cite which source(s) you used."""
 
 
-def retrieve(question: str, k: int = TOP_K) -> list[dict]:
+def retrieve(question: str, k: int = TOP_K, cik_filter: list[str] | None = None) -> list[dict]:
     query_embedding = embed_query(question)
-    results = query_top_k(query_embedding, k)
+    results = query_top_k(query_embedding, k, cik_filter=cik_filter)
 
     retrieved = []
     for doc, meta, dist in zip(
@@ -36,8 +35,16 @@ Question: {question}
 Answer the question based only on the context above, and cite the source(s) you used."""
 
 
-def answer_question(question: str, k: int = TOP_K) -> dict:
-    retrieved_chunks = retrieve(question, k)
+def answer_question(question: str, k: int = TOP_K, cik_filter: list[str] | None = None) -> dict:
+    retrieved_chunks = retrieve(question, k, cik_filter=cik_filter)
+
+    if not retrieved_chunks:
+        return {
+            "answer": "No documents have been indexed yet. Add a company first using the sidebar.",
+            "sources": [],
+            "retrieved_chunks": [],
+        }
+
     prompt = build_prompt(question, retrieved_chunks)
 
     response = ollama.chat(

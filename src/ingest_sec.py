@@ -1,12 +1,10 @@
 """
-Fetch SEC filings (e.g. 10-K, 10-Q) for a given company CIK from EDGAR.
-
-SEC EDGAR is free and requires no API key, but requires a descriptive
-User-Agent header (their fair-use policy). See:
+O SEC EDGAR é o site do governo americano onde todas as empresas listadas na bolsa 
+são obrigadas por lei a publicar seus relatórios (10-K = relatório anual, 10-Q = trimestral).
+É tudo público e gratuito.
 https://www.sec.gov/edgar/sec-api-documentation
 
-Usage:
-    python src/ingest_sec.py --cik 0000320193 --form 10-K --limit 1
+python src/ingest_sec.py --cik 0000320193 --form 10-K --limit 1
 
 Common CIKs to try:
     Apple      0000320193
